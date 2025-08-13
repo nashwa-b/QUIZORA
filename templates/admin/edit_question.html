@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Question{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Edit Question</h2>
+                    
+                    <form method="POST">
+                        {{ form.csrf_token }}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Subject</label>
+                            {{ form.subject_id(class="form-select") }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Level</label>
+                            {{ form.level(class="form-select") }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Question Text</label>
+                            {{ form.text(class="form-control") }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Options</label>
+                            {% for i in range(4) %}
+                            <div class="input-group mb-2">
+                                <div class="input-group-text">
+                                    <input type="radio" name="correct_answer" value="{{ i }}"
+                                           {% if i == question.correct_answer %}checked{% endif %}
+                                           required>
+                                </div>
+                                <input type="text" class="form-control" name="options[]" 
+                                       value="{{ question.options[i] }}" required>
+                            </div>
+                            {% endfor %}
+                            <div class="form-text">Select the radio button next to the correct answer.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Explanation</label>
+                            {{ form.explanation(class="form-control") }}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{{ url_for('manage_questions') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-label {
+    font-weight: 500;
+}
+
+.input-group-text {
+    width: 45px;
+    justify-content: center;
+}
+
+.form-text {
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %} 

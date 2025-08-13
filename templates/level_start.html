@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Level {{ level.number }} - {{ subject.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Level {{ level.number }} - {{ subject.name }}</h2>
+            <p class="lead">{{ level.description }}</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Select Timer</h3>
+                    <p class="card-text">Choose how much time you want for this level:</p>
+                    
+                    <form method="post">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.timer.label(class="form-label") }}
+                            {{ form.timer(class="form-select") }}
+                        </div>
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

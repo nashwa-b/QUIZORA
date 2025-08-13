@@ -1,0 +1,380 @@
+:root {
+    --bg-dark: #121212;
+    --bg-darker: #0a0a0a;
+    --neon-blue: #00f3ff;
+    --neon-pink: #ff00ff;
+    --neon-green: #00ff9d;
+    --neon-yellow: #ffff00;
+    --text-light: #ffffff;
+    --text-dim: #aaaaaa;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Orbitron', sans-serif;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2300f3ff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.navbar {
+    background-color: var(--bg-darker) !important;
+    border-bottom: 2px solid var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+}
+
+.navbar-brand {
+    color: var(--neon-blue) !important;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+}
+
+.nav-link {
+    color: var(--text-light) !important;
+    transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--neon-pink) !important;
+    transform: translateY(-2px);
+    text-shadow: 0 0 10px rgba(255, 0, 255, 0.7);
+}
+
+.container {
+    background: rgba(10, 10, 10, 0.7);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--neon-blue);
+    padding: 2rem;
+}
+
+.card {
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.7);
+    border-color: var(--neon-pink);
+}
+
+.card-header {
+    background: rgba(0, 243, 255, 0.1);
+    color: var(--neon-blue);
+    border-bottom: 1px solid var(--neon-blue);
+    font-weight: bold;
+}
+
+.btn-primary {
+    background-color: var(--neon-blue);
+    border-color: var(--neon-blue);
+    color: var(--bg-darker);
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--neon-pink);
+    border-color: var(--neon-pink);
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+}
+
+.btn-success {
+    background-color: var(--neon-green);
+    border-color: var(--neon-green);
+    color: var(--bg-darker);
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    background-color: var(--neon-green);
+    border-color: var(--neon-green);
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.7);
+}
+
+.alert {
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    color: var(--text-light);
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+}
+
+.alert-success {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.5);
+}
+
+.alert-danger {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+}
+
+.footer {
+    background-color: var(--bg-darker) !important;
+    border-top: 2px solid var(--neon-blue);
+    color: var(--text-light) !important;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+}
+
+.text-muted {
+    color: var(--text-dim) !important;
+}
+
+/* Form styling */
+.form-control {
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    color: var(--text-light);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    background: rgba(18, 18, 18, 0.9);
+    border-color: var(--neon-pink);
+    color: var(--text-light);
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+}
+
+/* Table styling */
+.table {
+    color: var(--text-light);
+}
+
+.table thead th {
+    background: rgba(0, 243, 255, 0.1);
+    color: var(--neon-blue);
+    border-bottom: 2px solid var(--neon-blue);
+}
+
+.table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background: rgba(0, 243, 255, 0.1);
+}
+
+/* Progress bar */
+.progress {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--neon-blue) 0%, var(--neon-pink) 100%);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+/* Animations */
+@keyframes pulse {
+    0% { box-shadow: 0 0 20px rgba(0, 243, 255, 0.7); }
+    50% { box-shadow: 0 0 30px rgba(0, 243, 255, 0.9); }
+    100% { box-shadow: 0 0 20px rgba(0, 243, 255, 0.7); }
+}
+
+@keyframes borderGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Game specific styles */
+.game-container {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    background: var(--bg-darker);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    border: 2px solid var(--neon-blue);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.1) 0%, rgba(0, 243, 255, 0) 20%),
+        radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.1) 0%, rgba(255, 0, 255, 0) 20%);
+}
+
+.tile {
+    width: 100px;
+    height: 100px;
+    background: rgba(18, 18, 18, 0.9);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+    font-weight: bold;
+    color: var(--text-light);
+    border: 2px solid var(--neon-blue);
+    position: relative;
+    overflow: hidden;
+}
+
+.tile:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+    border-color: var(--neon-pink);
+}
+
+.tile.active {
+    background: rgba(0, 243, 255, 0.2);
+    color: var(--neon-blue);
+    transform: scale(1.1);
+    border-color: var(--neon-blue);
+    animation: pulse 1.5s infinite;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+}
+
+.tile.completed {
+    background: rgba(0, 255, 157, 0.2);
+    color: var(--neon-green);
+    border-color: var(--neon-green);
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.7);
+}
+
+.tile.failed {
+    background: rgba(255, 0, 255, 0.2);
+    color: var(--neon-pink);
+    animation: shake 0.5s ease-in-out;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.7);
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Dashboard specific styles */
+.dashboard-card {
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    transition: all 0.3s ease;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.7);
+    border-color: var(--neon-pink);
+}
+
+.dashboard-card h3 {
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+    margin-bottom: 1rem;
+}
+
+.dashboard-card p {
+    color: var(--text-light);
+}
+
+/* Achievement specific styles */
+.achievement-card {
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    transition: all 0.3s ease;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.achievement-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.7);
+    border-color: var(--neon-pink);
+}
+
+.achievement-icon {
+    font-size: 2.5rem;
+    color: var(--neon-yellow);
+    margin-right: 1.5rem;
+    text-shadow: 0 0 10px rgba(255, 255, 0, 0.7);
+}
+
+.achievement-info h4 {
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+    margin-bottom: 0.5rem;
+}
+
+.achievement-info p {
+    color: var(--text-light);
+    margin-bottom: 0;
+}
+
+/* Compete specific styles */
+.leaderboard-card {
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    transition: all 0.3s ease;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.leaderboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.7);
+    border-color: var(--neon-pink);
+}
+
+.leaderboard-card h3 {
+    color: var(--neon-blue);
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+    margin-bottom: 1rem;
+}
+
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    border-bottom: 1px solid rgba(0, 243, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+.leaderboard-item:hover {
+    background: rgba(0, 243, 255, 0.1);
+}
+
+.leaderboard-rank {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--neon-yellow);
+    margin-right: 1rem;
+    text-shadow: 0 0 10px rgba(255, 255, 0, 0.7);
+    width: 40px;
+    text-align: center;
+}
+
+.leaderboard-name {
+    color: var(--text-light);
+    font-weight: 500;
+    flex-grow: 1;
+}
+
+.leaderboard-score {
+    color: var(--neon-green);
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(0, 255, 157, 0.7);
+} 

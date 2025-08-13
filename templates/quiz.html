@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz - {{ subject.name }} Level {{ level }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.quiz-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.quiz-header {
+    background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.timer-display {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #9C27B0;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.question-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease;
+}
+
+.question-card:hover {
+    transform: translateY(-5px);
+}
+
+.question-text {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+}
+
+.option-card {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.option-card:hover {
+    border-color: #9C27B0;
+    background-color: #f8f9fa;
+}
+
+.option-card.selected {
+    border-color: #9C27B0;
+    background-color: #f3e5f5;
+}
+
+.progress-bar {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+    margin-bottom: 1rem;
+}
+
+.progress-bar-fill {
+    background-color: #9C27B0;
+    transition: width 0.5s ease;
+}
+
+.navigation-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+}
+
+.nav-button {
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.nav-button:hover {
+    transform: scale(1.05);
+}
+
+.feedback {
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.feedback.show {
+    opacity: 1;
+}
+
+.feedback.correct {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.feedback.incorrect {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.question-submit-button {
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.question-submit-button:hover {
+    transform: scale(1.05);
+}
+
+.submit-section {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.submit-button {
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.submit-button:hover {
+    transform: scale(1.05);
+}
+
+.question-number {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.streak-section {
+    padding: 15px;
+    border-top: 1px solid #eee;
+    margin-top: 20px;
+}
+
+.streak-counter {
+    font-weight: bold;
+    color: #007bff;
+}
+
+.current-streak {
+    animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.streak-milestone {
+    color: #28a745;
+    animation: celebrate 0.5s ease-in-out;
+}
+
+@keyframes celebrate {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>{{ subject.name }} - Level {{ level }}</h2>
+            <div class="progress mb-3">
+                <div class="progress-bar" role="progressbar" 
+                     style="width: {{ (current_question / total_questions) * 100 }}%">
+                    Question {{ current_question }}/{{ total_questions }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Question {{ current_question }}</h4>
+                    <p class="card-text mb-4">{{ question.text }}</p>
+                    
+                    <form id="quiz-form" data-question-id="{{ question._id }}" 
+                          data-subject-id="{{ subject._id }}" data-level="{{ level }}">
+                        <div class="options">
+                            {% for option in question.options %}
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" 
+                                       name="answer" id="option{{ loop.index0 }}" 
+                                       value="{{ loop.index0 }}">
+                                <label class="form-check-label w-100" for="option{{ loop.index0 }}">
+                                    {{ option }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">Submit Answer</button>
+                        </div>
+                    </form>
+
+                    <div id="result" class="mt-4" style="display: none;">
+                        <div class="alert" role="alert"></div>
+                        <p class="explanation"></p>
+                        <button class="btn btn-primary next-question">Next Question</button>
+                    </div>
+
+                    <!-- Streak Section -->
+                    <div class="streak-section mt-4 text-center">
+                        <div class="current-streak">
+                            <h5>Current Streak</h5>
+                            <div class="streak-counter display-4" id="currentStreak">{{ current_streak }}</div>
+                        </div>
+                        <div class="max-streak mt-2">
+                            <h6>Best Streak</h6>
+                            <div class="streak-counter h4" id="maxStreak">{{ max_streak }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const quizForm = document.getElementById('quiz-form');
+    const subjectId = quizForm.dataset.subjectId;
+    const level = quizForm.dataset.level;
+
+    quizForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const questionId = this.dataset.questionId;
+        const answer = document.querySelector('input[name="answer"]:checked');
+        
+        if (!answer) {
+            alert('Please select an answer');
+            return;
+        }
+        
+        // Disable all radio buttons after submission
+        document.querySelectorAll('input[name="answer"]').forEach(input => {
+            input.disabled = true;
+        });
+        
+        fetch('/practice/check_answer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                question_id: questionId,
+                answer: parseInt(answer.value)
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const resultDiv = document.getElementById('result');
+            const alert = resultDiv.querySelector('.alert');
+            const explanation = resultDiv.querySelector('.explanation');
+            
+            if (data.correct) {
+                alert.className = 'alert alert-success';
+                alert.textContent = 'Correct!';
+            } else {
+                alert.className = 'alert alert-danger';
+                alert.textContent = 'Incorrect';
+            }
+            
+            explanation.textContent = data.explanation;
+            resultDiv.style.display = 'block';
+            document.querySelector('button[type="submit"]').style.display = 'none';
+            
+            // Update streak counters
+            const currentStreakElement = document.getElementById('currentStreak');
+            const maxStreakElement = document.getElementById('maxStreak');
+            
+            currentStreakElement.textContent = data.current_streak;
+            maxStreakElement.textContent = data.max_streak;
+            
+            // Add celebration animation for streak milestones
+            if (data.current_streak > 0 && data.current_streak % 5 === 0) {
+                currentStreakElement.classList.add('streak-milestone');
+                setTimeout(() => {
+                    currentStreakElement.classList.remove('streak-milestone');
+                }, 1000);
+            }
+        });
+    });
+
+    // Handle next question button
+    document.querySelector('.next-question').addEventListener('click', function() {
+        fetch('/practice/increment_question', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(() => {
+            // Redirect to the same practice route to get the next question
+            window.location.href = `/practice/${subjectId}/${level}`;
+        });
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Adventure{% endblock %}
+
+{% block extra_css %}
+<style>
+.adventure-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.adventure-header {
+    background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.adventure-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.adventure-header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    padding: 1rem;
+}
+
+.subject-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+}
+
+.subject-image {
+    width: 100%;
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.subject-image::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.4));
+}
+
+.subject-content {
+    padding: 1.5rem;
+}
+
+.subject-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.subject-description {
+    color: #666;
+    margin-bottom: 1rem;
+    min-height: 60px;
+}
+
+.subject-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid #eee;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #4CAF50;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.subject-progress {
+    margin-bottom: 1rem;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background-color: #4CAF50;
+    transition: width 0.5s ease;
+}
+
+.subject-button {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 25px;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.subject-button:hover {
+    transform: scale(1.05);
+}
+
+.subject-levels {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 1.5rem;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 15px;
+    z-index: 10;
+}
+
+.subject-levels.show {
+    display: flex;
+}
+
+.level-list {
+    width: 100%;
+    max-width: 400px;
+}
+
+.level-item {
+    background: white;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.level-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.level-info {
+    flex-grow: 1;
+}
+
+.level-number {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #4CAF50;
+    margin-bottom: 0.25rem;
+}
+
+.level-description {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.level-status {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 1rem;
+}
+
+.level-status.locked {
+    background-color: #e9ecef;
+    color: #666;
+}
+
+.level-status.unlocked {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.level-status.completed {
+    background-color: #2196F3;
+    color: white;
+}
+
+.close-levels {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #666;
+    cursor: pointer;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #e9ecef;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.card {
+    transition: transform 0.2s;
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.progress {
+    height: 20px;
+    border-radius: 10px;
+}
+
+.progress-bar {
+    background-color: #4CAF50;
+    border-radius: 10px;
+}
+
+.level-indicators .badge {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    margin-right: 5px;
+}
+
+.btn-primary {
+    background-color: #2196F3;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 20px;
+}
+
+.btn-primary:hover {
+    background-color: #1976D2;
+}
+
+.btn-success {
+    background-color: #4CAF50;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 20px;
+}
+
+.learning-features {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.feature-icon {
+    width: 50px;
+    height: 50px;
+    background-color: #e8f5e9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    color: #4CAF50;
+    font-size: 1.5rem;
+}
+
+.feature-text h4 {
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.feature-text p {
+    color: #666;
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="adventure-header">
+        <h1>Learning Adventure</h1>
+        <p>Embark on an exciting journey to master new subjects through interactive challenges!</p>
+    </div>
+    
+    <div class="learning-features">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h4>Game-Like Experience</h4>
+                        <p>Learn through an engaging 2D adventure with interactive questions.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h4>Detailed Explanations</h4>
+                        <p>Get comprehensive explanations for each question to deepen your understanding.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="feature-text">
+                        <h4>Track Progress</h4>
+                        <p>Monitor your progress and earn achievements as you complete levels.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h2 class="text-center mb-4">Choose Your Subject</h2>
+    
+    <div class="row">
+        {% for subject in subjects %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ subject.name }}</h5>
+                    <p class="card-text">{{ subject.description }}</p>
+                    
+                    <div class="progress mb-3">
+                        <div class="progress-bar" role="progressbar" id="progress-{{ subject.id }}" data-completed="{{ subject.completed_questions }}" data-total="{{ subject.total_questions }}">
+                            {{ subject.completed_questions }}/{{ subject.total_questions }} Questions
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="level-indicators">
+                            {% for i in range(5) %}
+                            <span class="badge {% if i < subject.completed_levels %}bg-success{% else %}bg-secondary{% endif %} me-1">
+                                Level {{ i + 1 }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if subject.completed_levels < 5 %}
+                        <a href="{{ url_for('subject_levels', subject_id=subject.id) }}" class="btn btn-primary">
+                            Start Adventure
+                        </a>
+                        {% else %}
+                        <button class="btn btn-success" disabled>Completed!</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showLevels(subjectId) {
+    document.getElementById(`levels-${subjectId}`).classList.add('show');
+}
+
+function hideLevels(subjectId) {
+    document.getElementById(`levels-${subjectId}`).classList.remove('show');
+}
+
+function startLevel(subjectId, level) {
+    // Check if level is unlocked
+    const levelElement = event.currentTarget;
+    const statusElement = levelElement.querySelector('.level-status');
+    
+    if (statusElement.classList.contains('locked')) {
+        alert('This level is locked. Complete previous levels to unlock it.');
+        return;
+    }
+    
+    // Redirect to the game with subject and level
+    window.location.href = `/learn_game/${subjectId}/${level}`;
+}
+
+// Set progress bar widths after page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(function(bar) {
+        const completed = parseInt(bar.getAttribute('data-completed'));
+        const total = parseInt(bar.getAttribute('data-total'));
+        const percentage = total > 0 ? (completed / total * 100) : 0;
+        bar.style.width = percentage + '%';
+    });
+});
+</script>
+{% endblock %} 

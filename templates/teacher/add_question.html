@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Question{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Add New Question</h1>
+            <p class="text-muted">Create a new question for students to practice</p>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" id="questionForm">
+                <!-- Subject Selection -->
+                <div class="mb-3">
+                    <label for="subject_id" class="form-label">Subject</label>
+                    <select class="form-select" id="subject_id" name="subject_id" required>
+                        <option value="">Select a subject...</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject._id }}">{{ subject.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Difficulty Level -->
+                <div class="mb-3">
+                    <label for="level" class="form-label">Difficulty Level</label>
+                    <select class="form-select" id="level" name="level" required>
+                        <option value="">Select difficulty level...</option>
+                        {% for i in range(1, 6) %}
+                            <option value="{{ i }}">Level {{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Question Text -->
+                <div class="mb-3">
+                    <label for="text" class="form-label">Question Text</label>
+                    <textarea class="form-control" id="text" name="text" rows="3" required 
+                              placeholder="Enter your question here..."></textarea>
+                </div>
+
+                <!-- Options -->
+                <div class="mb-3">
+                    <label class="form-label">Options</label>
+                    <div id="options-container">
+                        {% for i in range(4) %}
+                            <div class="input-group mb-2">
+                                <div class="input-group-text">
+                                    <input type="radio" name="correct_answer" value="{{ i }}" 
+                                           {% if i == 0 %}required{% endif %}
+                                           aria-label="Select as correct answer">
+                                </div>
+                                <input type="text" class="form-control" name="options[]" 
+                                       placeholder="Option {{ i + 1 }}" required>
+                                {% if i > 1 %}
+                                    <button type="button" class="btn btn-outline-danger remove-option">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="add-option">
+                        <i class="fas fa-plus"></i> Add Another Option
+                    </button>
+                </div>
+
+                <!-- Explanation -->
+                <div class="mb-3">
+                    <label for="explanation" class="form-label">Explanation</label>
+                    <textarea class="form-control" id="explanation" name="explanation" rows="3" 
+                              placeholder="Explain why the correct answer is right..."></textarea>
+                    <div class="form-text">Provide an explanation that will help students understand the correct answer.</div>
+                </div>
+
+                <!-- Submit Buttons -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Question
+                    </button>
+                    <a href="{{ url_for('manage_questions') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const optionsContainer = document.getElementById('options-container');
+    const addOptionBtn = document.getElementById('add-option');
+    
+    // Add new option
+    addOptionBtn.addEventListener('click', function() {
+        const optionCount = optionsContainer.children.length;
+        const newOption = document.createElement('div');
+        newOption.className = 'input-group mb-2';
+        newOption.innerHTML = `
+            <div class="input-group-text">
+                <input type="radio" name="correct_answer" value="${optionCount}" 
+                       aria-label="Select as correct answer">
+            </div>
+            <input type="text" class="form-control" name="options[]" 
+                   placeholder="Option ${optionCount + 1}" required>
+            <button type="button" class="btn btn-outline-danger remove-option">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        optionsContainer.appendChild(newOption);
+    });
+    
+    // Remove option
+    optionsContainer.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-option')) {
+            const optionDiv = e.target.closest('.input-group');
+            if (optionsContainer.children.length > 2) {
+                optionDiv.remove();
+                // Update radio button values
+                const radioButtons = optionsContainer.querySelectorAll('input[type="radio"]');
+                radioButtons.forEach((radio, index) => {
+                    radio.value = index;
+                });
+            }
+        }
+    });
+    
+    // Form validation
+    const form = document.getElementById('questionForm');
+    form.addEventListener('submit', function(e) {
+        const options = document.querySelectorAll('input[name="options[]"]');
+        const correctAnswer = document.querySelector('input[name="correct_answer"]:checked');
+        
+        if (!correctAnswer) {
+            e.preventDefault();
+            alert('Please select a correct answer!');
+            return;
+        }
+        
+        // Check for duplicate options
+        const optionValues = Array.from(options).map(opt => opt.value.trim());
+        const uniqueOptions = new Set(optionValues);
+        if (uniqueOptions.size !== optionValues.length) {
+            e.preventDefault();
+            alert('All options must be unique!');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %} 

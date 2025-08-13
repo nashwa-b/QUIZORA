@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.name }} - Level {{ level }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.question-card {
+    transition: transform 0.3s ease;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.question-card:hover {
+    transform: translateY(-5px);
+}
+
+.progress {
+    height: 10px;
+    border-radius: 5px;
+    background-color: #e9ecef;
+}
+
+.progress-bar {
+    background-color: #4CAF50;
+    transition: width 0.5s ease;
+    width: 0;
+}
+
+.option-card {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.option-card:hover {
+    border-color: #4CAF50;
+    background-color: #f8f9fa;
+}
+
+.option-card.selected {
+    border-color: #4CAF50;
+    background-color: #e8f5e9;
+}
+
+.feedback {
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.feedback.show {
+    opacity: 1;
+}
+
+.btn-check {
+    background-color: #4CAF50;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-check:hover {
+    background-color: #45a049;
+    transform: scale(1.05);
+}
+
+.btn-next {
+    background-color: #2196F3;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-next:hover {
+    background-color: #1976D2;
+    transform: scale(1.05);
+}
+
+.question-number {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 10px;
+}
+
+.question-text {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card question-card">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4">
+                        <i class="fas fa-book me-2"></i>{{ subject.name }}
+                        <span class="badge bg-primary ms-2">Level {{ level }}</span>
+                    </h2>
+                    
+                    <div class="progress mb-4">
+                        <div class="progress-bar" role="progressbar" 
+                             data-progress="{{ (current_question_index / total_questions) * 100 }}"
+                             aria-valuenow="{{ current_question_index }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="{{ total_questions }}">
+                        </div>
+                    </div>
+                    
+                    <div class="question-container">
+                        <div class="question-number">
+                            Question {{ current_question_index + 1 }} of {{ total_questions }}
+                        </div>
+                        <div class="question-text">
+                            {{ current_question.text }}
+                        </div>
+                        
+                        <div class="options">
+                            {% for option in current_question.options %}
+                            <div class="option-card" data-value="{{ loop.index0 }}">
+                                <div class="d-flex align-items-center">
+                                    <div class="form-check flex-grow-1">
+                                        <input class="form-check-input" type="radio" 
+                                               name="answer" id="option{{ loop.index }}" 
+                                               value="{{ loop.index0 }}">
+                                        <label class="form-check-label" for="option{{ loop.index }}">
+                                            {{ option }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div id="feedback" class="feedback">
+                            <div id="feedback-content"></div>
+                        </div>
+                        
+                        <div class="d-grid gap-3 mt-4">
+                            <button id="check-answer" class="btn btn-check">
+                                <i class="fas fa-check me-2"></i>Check Answer
+                            </button>
+                            <a href="{{ url_for('learn_questions', subject_id=subject.id, level=level, question_index=current_question_index + 1) }}" 
+                               id="next-question" class="btn btn-next d-none">
+                                <i class="fas fa-arrow-right me-2"></i>Next Question
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set progress bar width
+    const progressBar = document.querySelector('.progress-bar');
+    if (progressBar) {
+        const progress = progressBar.getAttribute('data-progress');
+        progressBar.style.width = progress + '%';
+    }
+
+    const optionCards = document.querySelectorAll('.option-card');
+    const checkButton = document.getElementById('check-answer');
+    const nextButton = document.getElementById('next-question');
+    const feedback = document.getElementById('feedback');
+    const feedbackContent = document.getElementById('feedback-content');
+    
+    // Handle option selection
+    optionCards.forEach(card => {
+        card.addEventListener('click', function() {
+            // Remove selected class from all cards
+            optionCards.forEach(c => c.classList.remove('selected'));
+            // Add selected class to clicked card
+            this.classList.add('selected');
+            // Check the radio button
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+        });
+    });
+    
+    checkButton.addEventListener('click', function() {
+        const selectedAnswer = document.querySelector('input[name="answer"]:checked');
+        if (!selectedAnswer) {
+            alert('Please select an answer');
+            return;
+        }
+        
+        fetch('/learn/check_answer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                question_id: '{{ current_question.id }}',
+                answer: parseInt(selectedAnswer.value)
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            feedback.classList.add('show');
+            feedback.classList.remove('alert-success', 'alert-danger');
+            
+            if (data.correct) {
+                feedback.classList.add('alert-success');
+                feedbackContent.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle fa-2x me-3 text-success"></i>
+                        <div>
+                            <h5 class="mb-1">Correct!</h5>
+                            <p class="mb-0">${data.explanation || ''}</p>
+                        </div>
+                    </div>
+                `;
+                checkButton.classList.add('d-none');
+                nextButton.classList.remove('d-none');
+            } else {
+                feedback.classList.add('alert-danger');
+                feedbackContent.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-times-circle fa-2x me-3 text-danger"></i>
+                        <div>
+                            <h5 class="mb-1">Incorrect</h5>
+                            <p class="mb-0">The correct answer is: ${document.querySelector(`input[value="${data.correct_answer}"]`).nextElementSibling.textContent}</p>
+                            <p class="mb-0">${data.explanation || ''}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while checking your answer');
+        });
+    });
+});
+</script>
+{% endblock %} 

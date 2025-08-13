@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Achievements{% endblock %}
+
+{% block extra_css %}
+<style>
+.achievement-card {
+    transition: transform 0.3s ease;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.achievement-card:hover {
+    transform: translateY(-5px);
+}
+
+.achievement-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #FFD700;
+}
+
+.achievement-header {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px 15px 0 0;
+    text-align: center;
+}
+
+.achievement-stats {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.stats-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #4CAF50;
+}
+
+.stats-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.achievement-list {
+    list-style: none;
+    padding: 0;
+}
+
+.achievement-item {
+    background: white;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.achievement-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.achievement-item.unlocked {
+    border-left: 4px solid #4CAF50;
+}
+
+.achievement-item.locked {
+    border-left: 4px solid #dc3545;
+    opacity: 0.7;
+}
+
+.achievement-icon-small {
+    font-size: 1.5rem;
+    margin-right: 1rem;
+    color: #4CAF50;
+}
+
+.achievement-icon-small.locked {
+    color: #dc3545;
+}
+
+.progress-section {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+    margin-bottom: 0.5rem;
+}
+
+.progress-bar {
+    background-color: #4CAF50;
+    transition: width 0.5s ease;
+    width: 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Achievement Header -->
+    <div class="achievement-header mb-4">
+        <h1 class="display-5 mb-3">Your Achievements</h1>
+        <p class="lead mb-0">Track your progress and unlock new achievements</p>
+    </div>
+
+    <!-- Achievement Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="achievement-stats">
+                <div class="stats-number">{{ achievements|length }}</div>
+                <div class="stats-label">Total Achievements</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="achievement-stats">
+                <div class="stats-number">{{ unlocked_achievements|length }}</div>
+                <div class="stats-label">Unlocked</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="achievement-stats">
+                <div class="stats-number">{{ locked_achievements|length }}</div>
+                <div class="stats-label">Locked</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="progress-section">
+        <h3 class="mb-4">Overall Progress</h3>
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" 
+                 data-progress="{% if achievements|length > 0 %}{{ (unlocked_achievements|length / achievements|length) * 100 }}{% else %}0{% endif %}"
+                 aria-valuenow="{{ unlocked_achievements|length }}" 
+                 aria-valuemin="0" 
+                 aria-valuemax="{{ achievements|length }}">
+            </div>
+        </div>
+        <p class="text-muted mb-0">
+            {{ unlocked_achievements|length }} of {{ achievements|length }} achievements unlocked
+        </p>
+    </div>
+
+    <!-- Achievements List -->
+    <div class="row">
+        <div class="col-md-6">
+            <h3 class="mb-4">Unlocked Achievements</h3>
+            <ul class="achievement-list">
+                {% for achievement in unlocked_achievements %}
+                <li class="achievement-item unlocked">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-trophy achievement-icon-small"></i>
+                        <div>
+                            <h5 class="mb-1">{{ achievement.name }}</h5>
+                            <p class="mb-0 text-muted">{{ achievement.description }}</p>
+                            <small class="text-muted">Unlocked on {{ achievement.date_unlocked.strftime('%B %d, %Y') }}</small>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h3 class="mb-4">Locked Achievements</h3>
+            <ul class="achievement-list">
+                {% for achievement in locked_achievements %}
+                <li class="achievement-item locked">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-lock achievement-icon-small locked"></i>
+                        <div>
+                            <h5 class="mb-1">{{ achievement.name }}</h5>
+                            <p class="mb-0 text-muted">{{ achievement.description }}</p>
+                            <small class="text-muted">Keep learning to unlock this achievement!</small>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set progress bar width
+    const progressBar = document.querySelector('.progress-bar');
+    if (progressBar) {
+        const progress = progressBar.getAttribute('data-progress');
+        progressBar.style.width = progress + '%';
+    }
+});
+</script>
+{% endblock %} 

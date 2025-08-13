@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Set Quiz{% endblock %}
+
+{% block extra_css %}
+<style>
+.quiz-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.quiz-header {
+    background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.timer-display {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #9C27B0;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.question-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease;
+}
+
+.question-card:hover {
+    transform: translateY(-5px);
+}
+
+.question-text {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+}
+
+.option-card {
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.option-card:hover {
+    border-color: #9C27B0;
+    background-color: #f8f9fa;
+}
+
+.option-card.selected {
+    border-color: #9C27B0;
+    background-color: #f3e5f5;
+}
+
+.progress-bar {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+    margin-bottom: 1rem;
+}
+
+.progress-bar-fill {
+    background-color: #9C27B0;
+    transition: width 0.5s ease;
+}
+
+.navigation-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+}
+
+.nav-button {
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.nav-button:hover {
+    transform: scale(1.05);
+}
+
+.feedback {
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.feedback.show {
+    opacity: 1;
+}
+
+.feedback.correct {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.feedback.incorrect {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.question-submit-button {
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.question-submit-button:hover {
+    transform: scale(1.05);
+}
+
+.submit-section {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.submit-button {
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.submit-button:hover {
+    transform: scale(1.05);
+}
+
+.question-number {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.subject-badge {
+    background: #9C27B0;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+    display: inline-block;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="quiz-container" data-timer="{{ timer }}">
+        <!-- Quiz Header -->
+        <div class="quiz-header">
+            <h1 class="display-5 mb-3">Practice Set {{ set_number }}</h1>
+            <p class="lead mb-0">Test your knowledge across all subjects</p>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="timer-display" id="timer">
+            Time Remaining: <span id="time"></span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-bar-fill" id="progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Questions -->
+        <form id="quiz-form" method="POST" action="{{ url_for('practice_set_results') }}">
+            {% for question in questions %}
+            <div class="question-card" id="question-{{ question.number }}" {% if question.number != 1 %}style="display: none;"{% endif %}>
+                <div class="question-number">
+                    Question {{ question.number }} of {{ questions|length }}
+                </div>
+                <div class="subject-badge">
+                    {{ question.subject_name }}
+                </div>
+                <div class="question-text">
+                    {{ question.text }}
+                </div>
+                <div class="options">
+                    {% for option in question.options %}
+                    <div class="option-card" data-value="{{ loop.index0 }}">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" 
+                                   name="answer-{{ question.id }}" 
+                                   id="option-{{ question.id }}-{{ loop.index }}" 
+                                   value="{{ loop.index0 }}">
+                            <label class="form-check-label" for="option-{{ question.id }}-{{ loop.index }}">
+                                {{ option }}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Question Submit Button -->
+                <button type="button" class="btn btn-primary question-submit-button" 
+                        data-question-id="{{ question.id }}" 
+                        onclick="checkAnswer('{{ question.id }}')">
+                    <i class="fas fa-check me-2"></i>Check Answer
+                </button>
+                
+                <div class="feedback" id="feedback-{{ question.id }}"></div>
+            </div>
+            {% endfor %}
+
+            <!-- Navigation Buttons -->
+            <div class="navigation-buttons">
+                <button type="button" class="btn btn-outline-primary nav-button" id="prev-button" disabled>
+                    <i class="fas fa-arrow-left me-2"></i>Previous
+                </button>
+                <button type="button" class="btn btn-outline-primary nav-button" id="next-button">
+                    Next<i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </div>
+
+            <!-- Submit Section -->
+            <div class="submit-section">
+                <button type="button" class="btn btn-success submit-button" id="submit-button" style="display: none;">
+                    <i class="fas fa-check-circle me-2"></i>Complete Practice Set
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const questions = document.querySelectorAll('.question-card');
+    const prevButton = document.getElementById('prev-button');
+    const nextButton = document.getElementById('next-button');
+    const submitButton = document.getElementById('submit-button');
+    const progressBar = document.getElementById('progress-bar');
+    const timerDisplay = document.getElementById('time');
+    const quizContainer = document.querySelector('.quiz-container');
+    const initialTimer = parseInt(quizContainer.dataset.timer);
+    let timeLeft = initialTimer;
+    let timerInterval;
+    let currentQuestionIndex = 0;
+    let answeredQuestions = new Set();
+    let score = 0;
+    let totalQuestions = questions.length;
+    
+    // Set up timer
+    function updateTimer() {
+        timeLeft--;
+        
+        // Convert seconds to hours and minutes
+        const hours = Math.floor(timeLeft / 3600);
+        const minutes = Math.floor((timeLeft % 3600) / 60);
+        const seconds = timeLeft % 60;
+        
+        // Format the time display
+        const timeString = `${hours}h ${minutes}m ${seconds}s`;
+        timerDisplay.textContent = timeString;
+        
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            submitQuiz();
+        }
+    }
+    
+    timerInterval = setInterval(updateTimer, 1000);
+    
+    // Update progress bar
+    function updateProgress() {
+        const progress = (currentQuestionIndex / totalQuestions) * 100;
+        progressBar.style.width = progress + '%';
+    }
+    
+    // Show/hide navigation buttons
+    function updateNavigationButtons() {
+        prevButton.disabled = currentQuestionIndex === 0;
+        nextButton.style.display = currentQuestionIndex === totalQuestions - 1 ? 'none' : 'block';
+        submitButton.style.display = currentQuestionIndex === totalQuestions - 1 ? 'block' : 'none';
+    }
+    
+    // Show current question
+    function showQuestion(index) {
+        questions.forEach((q, i) => {
+            q.style.display = i === index ? 'block' : 'none';
+        });
+        
+        currentQuestionIndex = index;
+        updateProgress();
+        updateNavigationButtons();
+    }
+    
+    // Navigation button event listeners
+    prevButton.addEventListener('click', function() {
+        if (currentQuestionIndex > 0) {
+            showQuestion(currentQuestionIndex - 1);
+        }
+    });
+    
+    nextButton.addEventListener('click', function() {
+        if (currentQuestionIndex < totalQuestions - 1) {
+            showQuestion(currentQuestionIndex + 1);
+        }
+    });
+    
+    // Submit quiz
+    function submitQuiz() {
+        clearInterval(timerInterval);
+        
+        // Calculate score
+        const formData = {
+            set_id: '{{ set_id }}',
+            score: score,
+            total_questions: totalQuestions,
+            completed_questions: Array.from(answeredQuestions)
+        };
+        
+        // Submit form data
+        fetch('{{ url_for("practice_set_results") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.json();
+            }
+        })
+        .then(data => {
+            if (data && data.redirect) {
+                window.location.href = data.redirect;
+            }
+        });
+    }
+    
+    // Submit button event listener
+    submitButton.addEventListener('click', function() {
+        submitQuiz();
+    });
+    
+    // Initialize
+    updateProgress();
+    updateNavigationButtons();
+});
+
+// Check answer function
+function checkAnswer(questionId) {
+    const questionCard = document.getElementById(`question-${questionId}`);
+    const options = questionCard.querySelectorAll('.option-card');
+    const feedback = document.getElementById(`feedback-${questionId}`);
+    const submitButton = questionCard.querySelector('.question-submit-button');
+    
+    // Get selected option
+    let selectedOption = null;
+    options.forEach(option => {
+        const input = option.querySelector('input');
+        if (input.checked) {
+            selectedOption = input.value;
+            option.classList.add('selected');
+        } else {
+            option.classList.remove('selected');
+        }
+    });
+    
+    if (selectedOption === null) {
+        alert('Please select an answer');
+        return;
+    }
+    
+    // Disable options and submit button
+    options.forEach(option => {
+        option.style.pointerEvents = 'none';
+    });
+    submitButton.disabled = true;
+    
+    // Send answer to server
+    fetch('{{ url_for("check_answer") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            question_id: questionId,
+            answer: selectedOption
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Show feedback
+        feedback.textContent = data.explanation;
+        feedback.classList.add('show');
+        
+        if (data.correct) {
+            feedback.classList.add('correct');
+            score += 2; // 2 points for correct answer
+        } else {
+            feedback.classList.add('incorrect');
+            
+            // Highlight correct answer
+            options.forEach(option => {
+                const input = option.querySelector('input');
+                if (input.value == data.correct_answer) {
+                    option.classList.add('correct');
+                }
+            });
+        }
+        
+        // Add to answered questions
+        answeredQuestions.add(questionId);
+    });
+}
+</script>
+{% endblock %} 

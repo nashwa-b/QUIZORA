@@ -1,0 +1,786 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Adventure{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --bg-dark: #121212;
+    --bg-darker: #0a0a0a;
+    --neon-blue: #00f3ff;
+    --neon-pink: #ff00ff;
+    --neon-green: #00ff9d;
+    --neon-yellow: #ffff00;
+    --text-light: #ffffff;
+    --text-dim: #aaaaaa;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Orbitron', sans-serif;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2300f3ff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.container {
+    padding: 2rem;
+    background: rgba(10, 10, 10, 0.7);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--neon-blue);
+}
+
+.game-container {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    background: var(--bg-darker);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    border: 2px solid var(--neon-blue);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.1) 0%, rgba(0, 243, 255, 0) 20%),
+        radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.1) 0%, rgba(255, 0, 255, 0) 20%);
+    display: flex;
+    flex-direction: column;
+}
+
+.game-area {
+    position: relative;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    margin-bottom: 150px; /* Add space for the question container */
+}
+
+.character {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background-color: var(--neon-yellow);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    z-index: 10;
+    box-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+    border: 2px solid var(--neon-pink);
+}
+
+.character::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    background-color: var(--bg-darker);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.character::before {
+    content: '';
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 10px;
+    background-color: var(--neon-pink);
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.7);
+}
+
+.question-container {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    max-width: 800px;
+    background: rgba(0, 0, 0, 0.8);
+    border: 2px solid #0ff;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 0;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+    z-index: 100;
+}
+
+.question-text {
+    color: #fff;
+    font-size: 1.2em;
+    margin-bottom: 20px;
+    min-height: 50px;
+    display: block;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.option-button {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid #0ff;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 10px;
+    width: 100%;
+    text-align: left;
+}
+
+.option-button:hover {
+    background: rgba(0, 255, 255, 0.2);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+.option-button.selected {
+    background: rgba(0, 255, 255, 0.3);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
+}
+
+.option-button.correct {
+    background: rgba(0, 255, 0, 0.3);
+    border: 2px solid #00ff00;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(0, 255, 0, 0.7);
+    font-weight: bold;
+}
+
+.option-button.incorrect {
+    background: rgba(255, 0, 0, 0.3);
+    border: 2px solid #ff0000;
+    color: #fff;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
+    font-weight: bold;
+}
+
+.submit-button, .next-button {
+    background: #0ff;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+}
+
+.submit-button:hover, .next-button:hover {
+    background: #00cccc;
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
+}
+
+.explanation-section {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid #0ff;
+    border-radius: 5px;
+    color: #fff;
+    transition: all 0.3s ease;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    display: none;
+}
+
+.explanation-section.show {
+    opacity: 1;
+    max-height: 500px;
+    display: block;
+}
+
+.explanation-heading {
+    color: #0ff;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.explanation-content {
+    line-height: 1.5;
+    color: #fff;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+.progress-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-blue) 0%, var(--neon-pink) 100%);
+    transition: width 0.5s ease;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes fall {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(100px); opacity: 0; }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1.1); box-shadow: 0 0 20px rgba(0, 243, 255, 0.7); }
+    50% { transform: scale(1.15); box-shadow: 0 0 30px rgba(0, 243, 255, 0.9); }
+    100% { transform: scale(1.1); box-shadow: 0 0 20px rgba(0, 243, 255, 0.7); }
+}
+
+.game-stats {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(18, 18, 18, 0.9);
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+    border: 2px solid var(--neon-blue);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    color: var(--text-light);
+}
+
+.stat-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 0.5rem;
+    color: var(--neon-pink);
+}
+
+.level-indicator {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 18, 18, 0.9);
+    padding: 0.75rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+    border: 2px solid var(--neon-blue);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    z-index: 10;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+}
+
+.streak-section {
+    margin-top: 2rem;
+}
+
+.streak-container {
+    background: rgba(18, 18, 18, 0.9);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+    border: 2px solid var(--neon-pink);
+    position: relative;
+    overflow: hidden;
+}
+
+.streak-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255, 0, 255, 0.1) 0%, rgba(0, 243, 255, 0.1) 100%);
+    z-index: 1;
+}
+
+.streak-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 2;
+}
+
+.streak-icon {
+    font-size: 1.5rem;
+    color: var(--neon-pink);
+    margin-right: 0.75rem;
+    text-shadow: 0 0 10px rgba(255, 0, 255, 0.7);
+}
+
+.streak-header h3 {
+    color: var(--text-light);
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.streak-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.streak-count {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+}
+
+#streakDisplay {
+    font-size: 3rem;
+    font-weight: bold;
+    color: var(--neon-pink);
+    text-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+    margin-right: 0.5rem;
+}
+
+.streak-label {
+    font-size: 1.2rem;
+    color: var(--text-light);
+}
+
+.streak-message {
+    font-size: 1rem;
+    color: var(--text-dim);
+    text-align: center;
+    min-height: 1.5rem;
+}
+
+.streak-progress {
+    position: relative;
+    z-index: 2;
+}
+
+.streak-progress-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.streak-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-pink) 0%, var(--neon-blue) 100%);
+    transition: width 0.5s ease;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+}
+
+.streak-milestones {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+}
+
+.milestone {
+    width: 30px;
+    height: 30px;
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    font-weight: bold;
+    font-size: 0.8rem;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+}
+
+.milestone.achieved {
+    background: var(--neon-pink);
+    color: var(--bg-darker);
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 15px rgba(255, 0, 255, 0.7); }
+    50% { transform: scale(1.1); box-shadow: 0 0 20px rgba(255, 0, 255, 0.9); }
+    100% { transform: scale(1); box-shadow: 0 0 15px rgba(255, 0, 255, 0.7); }
+}
+
+/* Score Screen Styles */
+.score-screen {
+    background: rgba(18, 18, 18, 0.9);
+    border: 2px solid var(--neon-blue);
+    border-radius: 10px;
+    padding: 2rem;
+    margin-top: 2rem;
+    color: var(--text-light);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    text-align: center;
+}
+
+.score-screen h2 {
+    color: var(--neon-pink);
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    text-shadow: 0 0 10px rgba(255, 0, 255, 0.7);
+}
+
+.score-details {
+    margin-bottom: 2rem;
+    font-size: 1.2rem;
+}
+
+.score-details p {
+    margin-bottom: 0.5rem;
+}
+
+/* Feedback Form Styles */
+.feedback-section {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--neon-green);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    text-align: left;
+}
+
+.feedback-section h3 {
+    color: var(--neon-green);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.feedback-section p {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-light);
+}
+
+.rating {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.rating input[type="radio"] {
+    display: none;
+}
+
+.rating label {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    background: rgba(18, 18, 18, 0.9);
+    border: 1px solid var(--neon-blue);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.rating input[type="radio"]:checked + label {
+    background: var(--neon-blue);
+    color: var(--bg-darker);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+}
+
+.rating-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+.rating-label:first-of-type {
+    float: left;
+}
+
+.rating-label:last-of-type {
+    float: right;
+}
+
+textarea {
+    width: 100%;
+    padding: 0.8rem;
+    background: rgba(18, 18, 18, 0.9);
+    border: 1px solid var(--neon-blue);
+    border-radius: 5px;
+    color: var(--text-light);
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+}
+
+.feedback-submit {
+    background: var(--neon-green);
+    color: var(--bg-darker);
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.feedback-submit:hover {
+    background: #00cc88;
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.7);
+}
+
+#completeGameButton {
+    margin-top: 1.5rem;
+    background: var(--neon-blue);
+    color: var(--bg-darker);
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#completeGameButton:hover {
+    background: #00cccc;
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.7);
+}
+
+.feedback-success {
+    text-align: center;
+    padding: 2rem;
+    animation: fadeIn 0.5s ease;
+}
+
+.feedback-success i {
+    font-size: 3rem;
+    color: var(--neon-green);
+    margin-bottom: 1rem;
+    animation: pulse 1.5s infinite;
+}
+
+.feedback-success h3 {
+    color: var(--neon-green);
+    margin-bottom: 0.5rem;
+}
+
+.feedback-success p {
+    color: var(--text-light);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="game-container">
+        <div class="level-indicator">
+            <i class="fas fa-gamepad mr-2"></i> Level {{ level }} - {{ subject.name }}
+        </div>
+        <div class="game-stats">
+            <div class="stat-item">
+                <i class="fas fa-star stat-icon"></i>
+                <span>Score: <span id="score">0</span></span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-check-circle stat-icon"></i>
+                <span>Correct: <span id="correct">0</span></span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-fire stat-icon"></i>
+                <span>Streak: <span id="streak">0</span></span>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+        
+        <!-- Game area without tiles -->
+        <div class="game-area">
+            <div id="character" class="character"></div>
+        </div>
+        
+        <!-- Question container -->
+        <div id="questionContainer" class="question-container">
+            <div id="questionText" class="question-text"></div>
+            <div id="optionsContainer" class="options-container"></div>
+            <button id="submitButton" class="btn btn-primary submit-button">Submit</button>
+            <div id="explanation" class="explanation-section" style="display: none;">
+                <h3 class="explanation-heading">Explanation</h3>
+                <div class="explanation-content" id="explanationText"></div>
+            </div>
+            <button id="nextButton" class="btn btn-primary next-button" style="display: none;">Next Question</button>
+        </div>
+    </div>
+    
+    <div class="streak-section mt-4">
+        <div class="streak-container">
+            <div class="streak-header">
+                <i class="fas fa-fire streak-icon"></i>
+                <h3>Your Streak</h3>
+            </div>
+            <div class="streak-display">
+                <div class="streak-count">
+                    <span id="streakDisplay">0</span>
+                    <span class="streak-label">in a row</span>
+                </div>
+                <div class="streak-message" id="streakMessage">Keep going to build your streak!</div>
+            </div>
+            <div class="streak-progress">
+                <div class="streak-progress-bar">
+                    <div id="streakProgressBar" class="streak-progress-fill"></div>
+                </div>
+                <div class="streak-milestones">
+                    <div class="milestone" data-value="3">3</div>
+                    <div class="milestone" data-value="5">5</div>
+                    <div class="milestone" data-value="10">10</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="score-screen" id="scoreScreen" style="display: none;">
+    <h2>Level Complete!</h2>
+    <div class="score-details">
+        <p>Total Score: <span id="finalScore">0</span></p>
+        <p>Correct Answers: <span id="finalCorrect">0</span></p>
+        <p>Max Streak: <span id="finalStreak">0</span></p>
+    </div>
+    
+    <!-- Feedback Form -->
+    <div class="feedback-section">
+        <h3>Your Feedback</h3>
+        <p>We value your opinion! Please let us know how you found this level.</p>
+        <form id="feedbackForm">
+            <div class="form-group">
+                <label for="difficulty">How difficult was this level?</label>
+                <div class="rating">
+                    <input type="radio" id="difficulty1" name="difficulty" value="1">
+                    <label for="difficulty1">1</label>
+                    <input type="radio" id="difficulty2" name="difficulty" value="2">
+                    <label for="difficulty2">2</label>
+                    <input type="radio" id="difficulty3" name="difficulty" value="3">
+                    <label for="difficulty3">3</label>
+                    <input type="radio" id="difficulty4" name="difficulty" value="4">
+                    <label for="difficulty4">4</label>
+                    <input type="radio" id="difficulty5" name="difficulty" value="5">
+                    <label for="difficulty5">5</label>
+                </div>
+                <span class="rating-label">Too Easy</span>
+                <span class="rating-label">Too Hard</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="enjoyment">How much did you enjoy this level?</label>
+                <div class="rating">
+                    <input type="radio" id="enjoyment1" name="enjoyment" value="1">
+                    <label for="enjoyment1">1</label>
+                    <input type="radio" id="enjoyment2" name="enjoyment" value="2">
+                    <label for="enjoyment2">2</label>
+                    <input type="radio" id="enjoyment3" name="enjoyment" value="3">
+                    <label for="enjoyment3">3</label>
+                    <input type="radio" id="enjoyment4" name="enjoyment" value="4">
+                    <label for="enjoyment4">4</label>
+                    <input type="radio" id="enjoyment5" name="enjoyment" value="5">
+                    <label for="enjoyment5">5</label>
+                </div>
+                <span class="rating-label">Not Enjoyable</span>
+                <span class="rating-label">Very Enjoyable</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="feedbackText">Additional Comments:</label>
+                <textarea id="feedbackText" rows="4" placeholder="Share your thoughts about this level..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary feedback-submit">Submit Feedback</button>
+        </form>
+    </div>
+    
+    <button id="completeGameButton" class="btn btn-primary">Continue</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Pass data to the external JavaScript file
+window.gameQuestions = {{ questions|tojson|safe }};
+window.subjectId = "{{ subject.id }}";
+window.level = {{ level }};
+window.completeGameUrl = "{{ url_for('complete_game') }}";
+window.adventureSubjectsUrl = "{{ url_for('adventure_subjects') }}";
+
+// Add a small script to ensure the next button is visible after submitting
+document.addEventListener('DOMContentLoaded', function() {
+    // Add a click event listener to the submit button
+    const submitButton = document.getElementById('submitButton');
+    if (submitButton) {
+        submitButton.addEventListener('click', function() {
+            // After a short delay, make sure the next button is visible
+            setTimeout(function() {
+                const nextButton = document.getElementById('nextButton');
+                if (nextButton) {
+                    nextButton.style.display = 'block';
+                    console.log("Next button display set to block");
+                }
+            }, 1000);
+        });
+    }
+});
+</script>
+<script src="{{ url_for('static', filename='js/learn_game.js') }}"></script>
+{% endblock %} 

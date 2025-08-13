@@ -1,0 +1,811 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Adventure{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --bg-dark: #121212;
+    --bg-darker: #0a0a0a;
+    --neon-blue: #00f3ff;
+    --neon-pink: #ff00ff;
+    --neon-green: #00ff9d;
+    --neon-yellow: #ffff00;
+    --text-light: #ffffff;
+    --text-dim: #aaaaaa;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Orbitron', sans-serif;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2300f3ff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.container {
+    padding: 2rem;
+    background: rgba(10, 10, 10, 0.7);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--neon-blue);
+}
+
+.game-container {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    background: var(--bg-darker);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    border: 2px solid var(--neon-blue);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.1) 0%, rgba(0, 243, 255, 0) 20%),
+        radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.1) 0%, rgba(255, 0, 255, 0) 20%);
+}
+
+.tile-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 80%;
+    gap: 20px;
+}
+
+.tile {
+    width: 100px;
+    height: 100px;
+    background: rgba(18, 18, 18, 0.9);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+    font-weight: bold;
+    color: var(--text-light);
+    border: 2px solid var(--neon-blue);
+    position: relative;
+    overflow: hidden;
+}
+
+.tile::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.2) 0%, rgba(0, 243, 255, 0) 100%);
+    z-index: 1;
+}
+
+.tile:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+    border-color: var(--neon-pink);
+}
+
+.tile.active {
+    background: rgba(0, 243, 255, 0.2);
+    color: var(--neon-blue);
+    transform: scale(1.1);
+    border-color: var(--neon-blue);
+    animation: pulse 1.5s infinite;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+}
+
+.tile.completed {
+    background: rgba(0, 255, 157, 0.2);
+    color: var(--neon-green);
+    border-color: var(--neon-green);
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.7);
+}
+
+.tile.failed {
+    background: rgba(255, 0, 255, 0.2);
+    color: var(--neon-pink);
+    animation: shake 0.5s ease-in-out;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.7);
+}
+
+.character {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background-color: var(--neon-yellow);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    z-index: 10;
+    box-shadow: 0 0 15px rgba(255, 255, 0, 0.7);
+    border: 2px solid var(--neon-pink);
+}
+
+.character::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    background-color: var(--bg-darker);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.character::before {
+    content: '';
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 10px;
+    background-color: var(--neon-pink);
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.7);
+}
+
+.question-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(18, 18, 18, 0.95);
+    padding: 2rem;
+    border-radius: 15px 15px 0 0;
+    transform: translateY(100%);
+    transition: transform 0.5s ease;
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.5);
+    border-top: 2px solid var(--neon-blue);
+}
+
+.question-container.show {
+    transform: translateY(0);
+}
+
+.question-text {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    color: var(--text-light);
+    text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+}
+
+.option-button {
+    width: 100%;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 2px solid var(--neon-blue);
+    border-radius: 10px;
+    background: rgba(18, 18, 18, 0.9);
+    text-align: left;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    color: var(--text-light);
+}
+
+.option-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(0, 243, 255, 0.1) 0%, rgba(0, 243, 255, 0) 100%);
+    z-index: 1;
+}
+
+.option-button:hover {
+    background: rgba(0, 243, 255, 0.1);
+    border-color: var(--neon-pink);
+    transform: translateX(5px);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+}
+
+.option-button.selected {
+    background: rgba(0, 243, 255, 0.2);
+    color: var(--neon-blue);
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+.option-button.correct {
+    background: rgba(0, 255, 157, 0.2);
+    color: var(--neon-green);
+    border-color: var(--neon-green);
+    box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);
+}
+
+.option-button.incorrect {
+    background: rgba(255, 0, 255, 0.2);
+    color: var(--neon-pink);
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+}
+
+.submit-button {
+    width: 100%;
+    padding: 1rem;
+    margin-top: 1rem;
+    background-color: var(--neon-blue);
+    color: var(--bg-darker);
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+.submit-button:hover {
+    background-color: var(--neon-pink);
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+}
+
+.submit-button:disabled {
+    background-color: var(--text-dim);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.next-button {
+    width: 100%;
+    padding: 1rem;
+    margin-top: 1rem;
+    background-color: var(--neon-pink);
+    color: var(--bg-darker);
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: block;
+    font-size: 1.1rem;
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+}
+
+.next-button:hover {
+    background-color: var(--neon-green);
+    transform: translateY(-3px);
+    box-shadow: 0 0 15px rgba(0, 255, 157, 0.7);
+}
+
+.explanation {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: rgba(0, 243, 255, 0.1);
+    border-radius: 10px;
+    color: var(--text-light);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+    border: 1px solid var(--neon-blue);
+}
+
+.progress-bar {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-blue) 0%, var(--neon-pink) 100%);
+    transition: width 0.5s ease;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes fall {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(100px); opacity: 0; }
+}
+
+@keyframes pulse {
+    0% { transform: scale(1.1); box-shadow: 0 0 20px rgba(0, 243, 255, 0.7); }
+    50% { transform: scale(1.15); box-shadow: 0 0 30px rgba(0, 243, 255, 0.9); }
+    100% { transform: scale(1.1); box-shadow: 0 0 20px rgba(0, 243, 255, 0.7); }
+}
+
+.game-stats {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(18, 18, 18, 0.9);
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+    border: 2px solid var(--neon-blue);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    color: var(--text-light);
+}
+
+.stat-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 0.5rem;
+    color: var(--neon-pink);
+}
+
+.level-indicator {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: rgba(18, 18, 18, 0.9);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+    color: var(--text-light);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+    border: 2px solid var(--neon-blue);
+}
+
+.standalone-next-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 15px 30px;
+    background-color: var(--neon-pink);
+    color: var(--bg-darker);
+    border: none;
+    border-radius: 50px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.7);
+    z-index: 100;
+    animation: bounce 1s infinite;
+}
+
+.standalone-next-button:hover {
+    background-color: var(--neon-green);
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(0, 255, 157, 0.8);
+    animation: none;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Add some floating elements for a more playful feel */
+.game-container::before {
+    content: '';
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: var(--neon-blue);
+    border-radius: 50%;
+    top: 10%;
+    left: 10%;
+    opacity: 0.2;
+    animation: float 10s infinite;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+}
+
+.game-container::after {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: var(--neon-pink);
+    border-radius: 50%;
+    bottom: 15%;
+    right: 15%;
+    opacity: 0.2;
+    animation: float 15s infinite reverse;
+    box-shadow: 0 0 20px rgba(255, 0, 255, 0.7);
+}
+
+@keyframes float {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(20px, 20px); }
+    50% { transform: translate(0, 40px); }
+    75% { transform: translate(-20px, 20px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* Add a game title */
+.game-title {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(18, 18, 18, 0.9);
+    padding: 0.5rem 1.5rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.7);
+    border: 2px solid var(--neon-blue);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    z-index: 10;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+}
+
+/* Add a cyberpunk grid background */
+.game-container {
+    background-image: 
+        linear-gradient(rgba(0, 243, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: center center;
+}
+
+/* Add a glowing border to the container */
+.container {
+    position: relative;
+}
+
+.container::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, var(--neon-blue), var(--neon-pink), var(--neon-green), var(--neon-blue));
+    border-radius: 22px;
+    z-index: -1;
+    animation: borderGlow 3s linear infinite;
+}
+
+@keyframes borderGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="game-container">
+        <div class="game-title">Learning Adventure</div>
+        <div class="level-indicator">
+            <i class="fas fa-gamepad mr-2"></i> Level {{ level }} - {{ subject.name }}
+        </div>
+        <div class="game-stats">
+            <div class="stat-item">
+                <i class="fas fa-star stat-icon"></i>
+                <span>Score: <span id="score">0</span></span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-check-circle stat-icon"></i>
+                <span>Correct: <span id="correct">0</span></span>
+            </div>
+        </div>
+        
+        <div class="tile-container" id="tileContainer">
+            <!-- Tiles will be created here by JavaScript -->
+        </div>
+        
+        <div class="character" id="character"></div>
+        
+        <div class="question-container" id="questionContainer">
+            <div class="progress-bar">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            <h3 class="question-text" id="questionText"></h3>
+            <div id="optionsContainer"></div>
+            <button class="submit-button" id="submitButton" disabled>Submit Answer</button>
+            <button class="next-button" id="nextButton" style="display: none;">Next Question</button>
+            <div class="explanation" id="explanation" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Standalone next button that's always visible -->
+<button class="standalone-next-button" id="standaloneNextButton" style="display: none;">
+    <i class="fas fa-arrow-right"></i> Next Question
+</button>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Get questions from server
+const questions = {{ questions|tojson|safe }};
+let currentQuestionIndex = 0;
+let score = 0;
+let correctAnswers = 0;
+let selectedOptionIndex = null;
+
+// Game state
+const gameState = {
+    character: {
+        element: null,
+        x: 0,
+        y: 0,
+        width: 50,
+        height: 50
+    },
+    tiles: [],
+    currentTile: null
+};
+
+// Initialize game
+function initGame() {
+    // Initialize character
+    gameState.character.element = document.getElementById('character');
+    gameState.character.element.style.width = gameState.character.width + 'px';
+    gameState.character.element.style.height = gameState.character.height + 'px';
+    
+    // Create tiles
+    const tileContainer = document.getElementById('tileContainer');
+    const tileWidth = 100;
+    const tileHeight = 100;
+    const tilesPerRow = Math.floor(tileContainer.offsetWidth / (tileWidth + 20));
+    
+    questions.forEach((question, index) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.textContent = index + 1;
+        tile.dataset.index = index;
+        
+        // Position tile
+        const row = Math.floor(index / tilesPerRow);
+        const col = index % tilesPerRow;
+        tile.style.position = 'relative';
+        tile.style.left = (col * (tileWidth + 20)) + 'px';
+        tile.style.top = (row * (tileHeight + 20)) + 'px';
+        
+        // Add click event
+        tile.addEventListener('click', () => {
+            if (tile.classList.contains('completed') || tile.classList.contains('failed')) {
+                return; // Skip if already answered
+            }
+            
+            // Remove active class from all tiles
+            document.querySelectorAll('.tile').forEach(t => t.classList.remove('active'));
+            
+            // Add active class to clicked tile
+            tile.classList.add('active');
+            
+            // Move character to tile
+            moveCharacterToTile(tile);
+            
+            // Show question
+            showQuestion(index);
+        });
+        
+        tileContainer.appendChild(tile);
+        gameState.tiles.push({
+            element: tile,
+            question: question,
+            index: index
+        });
+    });
+    
+    // Position character at first tile
+    if (gameState.tiles.length > 0) {
+        const firstTile = gameState.tiles[0].element;
+        moveCharacterToTile(firstTile);
+        firstTile.classList.add('active');
+        showQuestion(0);
+    }
+    
+    // Set up submit button
+    document.getElementById('submitButton').addEventListener('click', submitAnswer);
+    
+    // Set up next buttons
+    document.getElementById('nextButton').addEventListener('click', nextQuestion);
+    document.getElementById('standaloneNextButton').addEventListener('click', nextQuestion);
+}
+
+// Move character to tile
+function moveCharacterToTile(tile) {
+    const tileRect = tile.getBoundingClientRect();
+    const containerRect = document.querySelector('.game-container').getBoundingClientRect();
+    
+    gameState.character.x = tileRect.left - containerRect.left + (tileRect.width / 2) - (gameState.character.width / 2);
+    gameState.character.y = tileRect.top - containerRect.top + (tileRect.height / 2) - (gameState.character.height / 2);
+    
+    gameState.character.element.style.left = gameState.character.x + 'px';
+    gameState.character.element.style.top = gameState.character.y + 'px';
+    
+    // Update current tile
+    gameState.currentTile = tile;
+}
+
+// Show question
+function showQuestion(index) {
+    currentQuestionIndex = index;
+    const question = questions[index];
+    
+    // Show question container
+    const questionContainer = document.getElementById('questionContainer');
+    questionContainer.classList.add('show');
+    
+    // Set question text
+    document.getElementById('questionText').textContent = question.text;
+    
+    // Create option buttons
+    const optionsContainer = document.getElementById('optionsContainer');
+    optionsContainer.innerHTML = '';
+    
+    question.options.forEach((option, optionIndex) => {
+        const button = document.createElement('button');
+        button.className = 'option-button';
+        button.textContent = option;
+        button.onclick = () => selectOption(optionIndex);
+        optionsContainer.appendChild(button);
+    });
+    
+    // Reset selected option
+    selectedOptionIndex = null;
+    
+    // Reset submit button
+    const submitButton = document.getElementById('submitButton');
+    submitButton.disabled = true;
+    submitButton.style.display = 'block';
+    
+    // Hide next buttons and explanation initially
+    document.getElementById('nextButton').style.display = 'none';
+    document.getElementById('standaloneNextButton').style.display = 'none';
+    document.getElementById('explanation').style.display = 'none';
+    
+    // Update progress
+    const progress = ((index + 1) / questions.length) * 100;
+    document.getElementById('progressBar').style.width = `${progress}%`;
+}
+
+// Select option
+function selectOption(optionIndex) {
+    // Reset all buttons
+    const buttons = document.querySelectorAll('.option-button');
+    buttons.forEach(button => button.classList.remove('selected'));
+    
+    // Select the clicked button
+    buttons[optionIndex].classList.add('selected');
+    selectedOptionIndex = optionIndex;
+    
+    // Enable submit button
+    document.getElementById('submitButton').disabled = false;
+}
+
+// Submit answer
+function submitAnswer() {
+    if (selectedOptionIndex === null) return;
+    
+    const question = questions[currentQuestionIndex];
+    const buttons = document.querySelectorAll('.option-button');
+    
+    // Disable all buttons
+    buttons.forEach(button => button.disabled = true);
+    document.getElementById('submitButton').disabled = true;
+    document.getElementById('submitButton').style.display = 'none';
+    
+    // Check if the answer is correct
+    const isCorrect = selectedOptionIndex === question.correct_option;
+    
+    if (isCorrect) {
+        // Correct answer
+        buttons[selectedOptionIndex].classList.add('correct');
+        score += 10;
+        correctAnswers++;
+        document.getElementById('score').textContent = score;
+        document.getElementById('correct').textContent = correctAnswers;
+        
+        // Update tile status
+        gameState.currentTile.classList.remove('active');
+        gameState.currentTile.classList.add('completed');
+        
+        // Add celebration effect
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.position = 'absolute';
+        confetti.style.top = '50%';
+        confetti.style.left = '50%';
+        confetti.style.transform = 'translate(-50%, -50%)';
+        confetti.style.fontSize = '50px';
+        confetti.style.color = '#ffff00';
+        confetti.style.textShadow = '0 0 10px rgba(255, 255, 0, 0.7)';
+        confetti.style.zIndex = '100';
+        confetti.style.animation = 'float 2s forwards';
+        confetti.innerHTML = '🎉';
+        document.querySelector('.game-container').appendChild(confetti);
+        
+        setTimeout(() => {
+            confetti.remove();
+        }, 2000);
+    } else {
+        // Incorrect answer
+        buttons[selectedOptionIndex].classList.add('incorrect');
+        buttons[question.correct_option].classList.add('correct');
+        
+        // Update tile status and animate character falling
+        gameState.currentTile.classList.remove('active');
+        gameState.currentTile.classList.add('failed');
+        
+        // Animate character falling
+        gameState.character.element.style.transition = 'transform 0.5s ease, opacity 0.5s ease';
+        gameState.character.element.style.transform = 'translateY(100px)';
+        gameState.character.element.style.opacity = '0';
+        
+        setTimeout(() => {
+            gameState.character.element.style.transition = 'none';
+            gameState.character.element.style.transform = 'none';
+            gameState.character.element.style.opacity = '1';
+            
+            // Reset tile status after animation
+            setTimeout(() => {
+                gameState.currentTile.classList.remove('failed');
+                gameState.currentTile.classList.add('active');
+            }, 500);
+        }, 1000);
+    }
+    
+    // Show explanation
+    const explanation = document.getElementById('explanation');
+    explanation.textContent = question.explanation;
+    explanation.style.display = 'block';
+    
+    // Always show next buttons
+    document.getElementById('nextButton').style.display = 'block';
+    document.getElementById('standaloneNextButton').style.display = 'block';
+    
+    // Add a small delay to ensure the next button is visible
+    setTimeout(() => {
+        document.getElementById('nextButton').focus();
+    }, 500);
+}
+
+// Next question
+function nextQuestion() {
+    console.log("Next button clicked");
+    
+    // Find next unanswered tile
+    const nextTile = gameState.tiles.find(tile => 
+        !tile.element.classList.contains('completed') && 
+        !tile.element.classList.contains('failed') &&
+        tile.index > currentQuestionIndex
+    );
+    
+    if (nextTile) {
+        console.log("Moving to next tile:", nextTile.index);
+        // Move to next tile
+        document.querySelectorAll('.tile').forEach(t => t.classList.remove('active'));
+        nextTile.element.classList.add('active');
+        moveCharacterToTile(nextTile.element);
+        showQuestion(nextTile.index);
+    } else {
+        console.log("Game complete, redirecting");
+        // Game complete
+        window.location.href = "{{ url_for('adventure_subjects') }}";
+    }
+}
+
+// Initialize game when page loads
+document.addEventListener('DOMContentLoaded', () => {
+    initGame();
+});
+</script>
+{% endblock %} 

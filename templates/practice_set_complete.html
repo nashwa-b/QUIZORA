@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Set {{ set_number }} Complete{% endblock %}
+
+{% block extra_css %}
+<style>
+.completion-container {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.completion-header {
+    background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+}
+
+.score-display {
+    font-size: 4rem;
+    font-weight: bold;
+    color: #9C27B0;
+    margin: 2rem 0;
+}
+
+.percentage-display {
+    font-size: 2rem;
+    color: #6c757d;
+    margin-bottom: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #9C27B0;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.action-button {
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.action-button:hover {
+    transform: scale(1.05);
+}
+
+.feedback-section {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-top: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.feedback-title {
+    color: #2c3e50;
+    margin-bottom: 1.5rem;
+}
+
+.rating-group {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.rating-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+}
+
+.rating-option input {
+    display: none;
+}
+
+.rating-option label {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.rating-option input:checked + label {
+    background: #9C27B0;
+    color: white;
+}
+
+.feedback-textarea {
+    width: 100%;
+    min-height: 100px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    resize: vertical;
+}
+
+.feedback-textarea:focus {
+    border-color: #9C27B0;
+    outline: none;
+}
+
+.submit-feedback {
+    background: #9C27B0;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.submit-feedback:hover {
+    background: #7B1FA2;
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="completion-container">
+        <!-- Completion Header -->
+        <div class="completion-header">
+            <h1 class="display-5 mb-3">Practice Set {{ set_number }} Complete!</h1>
+            <p class="lead mb-0">Great job completing the practice set</p>
+        </div>
+
+        <!-- Score Display -->
+        <div class="score-display">
+            {{ score }} Points
+        </div>
+        <div class="percentage-display">
+            {{ "%.1f"|format(percentage) }}%
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ score }}</div>
+                <div class="stat-label">Total Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ "%.1f"|format(percentage) }}%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">50</div>
+                <div class="stat-label">Questions</div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{{ url_for('practice_sets') }}" class="btn btn-outline-primary action-button">
+                <i class="fas fa-list me-2"></i>Back to Practice Sets
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary action-button">
+                <i class="fas fa-home me-2"></i>Go to Dashboard
+            </a>
+        </div>
+
+        <!-- Feedback Section -->
+        <div class="feedback-section">
+            <h3 class="feedback-title">How was your experience?</h3>
+            <form id="feedback-form" method="POST" action="{{ url_for('submit_feedback') }}">
+                <input type="hidden" name="set_id" value="{{ set_number }}">
+                
+                <!-- Difficulty Rating -->
+                <div class="mb-4">
+                    <p class="mb-2">How difficult was this practice set?</p>
+                    <div class="rating-group">
+                        {% for i in range(1, 6) %}
+                        <div class="rating-option">
+                            <input type="radio" name="difficulty" id="difficulty-{{ i }}" value="{{ i }}" required>
+                            <label for="difficulty-{{ i }}">{{ i }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Enjoyment Rating -->
+                <div class="mb-4">
+                    <p class="mb-2">How much did you enjoy this practice set?</p>
+                    <div class="rating-group">
+                        {% for i in range(1, 6) %}
+                        <div class="rating-option">
+                            <input type="radio" name="enjoyment" id="enjoyment-{{ i }}" value="{{ i }}" required>
+                            <label for="enjoyment-{{ i }}">{{ i }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Comments -->
+                <div class="mb-4">
+                    <p class="mb-2">Any additional comments?</p>
+                    <textarea name="comments" class="feedback-textarea" 
+                              placeholder="Share your thoughts about this practice set..."></textarea>
+                </div>
+
+                <button type="submit" class="btn submit-feedback">
+                    <i class="fas fa-paper-plane me-2"></i>Submit Feedback
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('feedback-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {
+        set_id: formData.get('set_id'),
+        difficulty: formData.get('difficulty'),
+        enjoyment: formData.get('enjoyment'),
+        comments: formData.get('comments')
+    };
+    
+    fetch('{{ url_for("submit_feedback") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            alert('Thank you for your feedback!');
+            // Redirect to practice sets
+            window.location.href = '{{ url_for("practice_sets") }}';
+        } else {
+            alert('Error submitting feedback. Please try again.');
+        }
+    });
+});
+</script>
+{% endblock %} 

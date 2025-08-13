@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Compete{% endblock %}
+
+{% block extra_css %}
+<style>
+.compete-header {
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+}
+
+.challenge-card {
+    transition: transform 0.3s ease;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.challenge-card:hover {
+    transform: translateY(-5px);
+}
+
+.challenge-header {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.challenge-body {
+    padding: 1.5rem;
+}
+
+.challenge-footer {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.challenge-form {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.challenge-status {
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: 500;
+}
+
+.status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.status-accepted {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-declined {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.status-completed {
+    background-color: #cce5ff;
+    color: #004085;
+}
+
+.action-button {
+    border-radius: 25px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.action-button:hover {
+    transform: scale(1.05);
+}
+
+.challenge-stats {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.stats-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2196F3;
+}
+
+.stats-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.empty-state-icon {
+    font-size: 3rem;
+    color: #6c757d;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Compete Header -->
+    <div class="compete-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 mb-3">Compete with Others</h1>
+                <p class="lead mb-0">Challenge your friends and test your knowledge</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <img src="{{ url_for('static', filename='images/compete-illustration.svg') }}" 
+                     alt="Compete" class="img-fluid" style="max-height: 150px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Challenge Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="challenge-stats">
+                <div class="stats-number">{{ challenges_received|length }}</div>
+                <div class="stats-label">Received Challenges</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="challenge-stats">
+                <div class="stats-number">{{ challenges_sent|length }}</div>
+                <div class="stats-label">Sent Challenges</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="challenge-stats">
+                <div class="stats-number">{{ completed_challenges|length }}</div>
+                <div class="stats-label">Completed Challenges</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Challenge Form -->
+    <div class="challenge-form mb-4">
+        <h3 class="mb-4">Send a Challenge</h3>
+        <form method="POST" action="{{ url_for('send_challenge') }}">
+            {{ form.csrf_token }}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="receiver" class="form-label">Challenge</label>
+                    {{ form.receiver(class="form-control", placeholder="Enter username") }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="subject" class="form-label">Subject</label>
+                    {{ form.subject(class="form-control") }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary action-button">
+                <i class="fas fa-paper-plane me-2"></i>Send Challenge
+            </button>
+        </form>
+    </div>
+
+    <!-- Received Challenges -->
+    <h3 class="mb-4">Received Challenges</h3>
+    {% if challenges_received %}
+        {% for challenge in challenges_received %}
+        <div class="challenge-card">
+            <div class="challenge-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">From: {{ challenge.sender.username }}</h5>
+                    <small class="text-muted">Subject: {{ challenge.subject.name }}</small>
+                </div>
+                <span class="challenge-status status-{{ challenge.status }}">
+                    {{ challenge.status|title }}
+                </span>
+            </div>
+            <div class="challenge-body">
+                <p class="mb-0">Sent on: {{ challenge.date_sent.strftime('%B %d, %Y') }}</p>
+            </div>
+            {% if challenge.status == 'pending' %}
+            <div class="challenge-footer">
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('respond_to_challenge', challenge_id=challenge.id, action='accept') }}" 
+                       class="btn btn-success action-button">
+                        <i class="fas fa-check me-2"></i>Accept
+                    </a>
+                    <a href="{{ url_for('respond_to_challenge', challenge_id=challenge.id, action='decline') }}" 
+                       class="btn btn-danger action-button">
+                        <i class="fas fa-times me-2"></i>Decline
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox empty-state-icon"></i>
+            <h4>No Challenges Received</h4>
+            <p class="text-muted">You haven't received any challenges yet.</p>
+        </div>
+    {% endif %}
+
+    <!-- Sent Challenges -->
+    <h3 class="mb-4 mt-5">Sent Challenges</h3>
+    {% if challenges_sent %}
+        {% for challenge in challenges_sent %}
+        <div class="challenge-card">
+            <div class="challenge-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-0">To: {{ challenge.receiver.username }}</h5>
+                    <small class="text-muted">Subject: {{ challenge.subject.name }}</small>
+                </div>
+                <span class="challenge-status status-{{ challenge.status }}">
+                    {{ challenge.status|title }}
+                </span>
+            </div>
+            <div class="challenge-body">
+                <p class="mb-0">Sent on: {{ challenge.date_sent.strftime('%B %d, %Y') }}</p>
+                {% if challenge.status == 'completed' %}
+                <div class="mt-3">
+                    <p class="mb-1">Your score: {{ challenge.sender_score }}</p>
+                    <p class="mb-0">Their score: {{ challenge.receiver_score }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-paper-plane empty-state-icon"></i>
+            <h4>No Challenges Sent</h4>
+            <p class="text-muted">You haven't sent any challenges yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

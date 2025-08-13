@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Results - Quizora{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Practice Results</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="card-title">Your Score</h3>
+                    
+                    <div class="display-1 my-4">
+                        {{ score }}/{{ total_questions * 2 }}
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar {% if percentage >= 80 %}bg-success{% elif percentage >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                             role="progressbar" 
+                             data-progress="{{ percentage }}"
+                             aria-valuenow="{{ percentage }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            {{ percentage|round|int }}%
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        {% if percentage >= 80 %}
+                            <div class="alert alert-success">
+                                <h4>Excellent!</h4>
+                                <p>You've mastered the material. Keep up the good work!</p>
+                            </div>
+                        {% elif percentage >= 60 %}
+                            <div class="alert alert-warning">
+                                <h4>Good job!</h4>
+                                <p>You're on the right track, but there's still room for improvement.</p>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger">
+                                <h4>Keep practicing!</h4>
+                                <p>You might need to review some concepts. Don't give up!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('practice') }}" class="btn btn-primary">Try Again</a>
+                        <a href="{{ url_for('achieve') }}" class="btn btn-outline-secondary">View Achievements</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBar = document.querySelector('.progress-bar');
+    const percentage = progressBar.getAttribute('data-progress');
+    progressBar.style.width = percentage + '%';
+});
+</script>
+{% endblock %} 

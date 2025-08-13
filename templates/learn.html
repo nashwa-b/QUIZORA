@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Learn{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Learn</h1>
+    
+    <div class="row">
+        {% for subject in subjects %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ subject.name }}</h5>
+                    <p class="card-text">{{ subject.description }}</p>
+                    
+                    <div class="progress mb-3">
+                        <div class="progress-bar" role="progressbar" 
+                             data-progress="{{ subject.progress }}"
+                             aria-valuenow="{{ subject.progress }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            {{ subject.progress }}%
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        {% for level in range(1, 6) %}
+                        <a href="{{ url_for('learn_questions', subject_id=subject.id, level=level, question_index=0) }}" 
+                           class="btn btn-outline-primary">
+                            Level {{ level }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBars = document.querySelectorAll('.progress-bar');
+    progressBars.forEach(bar => {
+        const progress = bar.getAttribute('data-progress');
+        bar.style.width = progress + '%';
+    });
+});
+</script>
+{% endblock %} 
+
+
+
+
+
+
+
+
+

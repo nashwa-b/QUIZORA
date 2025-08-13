@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Set {{ set_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>Practice Set {{ set_number }}</h2>
+                <div id="timer" class="h3">
+                    <i class="fas fa-clock"></i> <span>00:00:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div id="questions-container">
+                {% for question in questions %}
+                <div class="question-card card mb-4 {% if not loop.first %}d-none{% endif %}" 
+                     data-question-id="{{ question._id }}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="badge bg-primary">Question {{ loop.index }}/{{ questions|length }}</span>
+                            <span class="badge bg-secondary">{{ question.subject_name }}</span>
+                        </div>
+                        
+                        <h5 class="card-title mb-4">{{ question.text }}</h5>
+                        
+                        <div class="options">
+                            {% for option in question.options %}
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" 
+                                       name="question_{{ question._id }}" 
+                                       value="{{ loop.index0 }}"
+                                       id="option_{{ question._id }}_{{ loop.index0 }}">
+                                <label class="form-check-label" for="option_{{ question._id }}_{{ loop.index0 }}">
+                                    {{ option }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="navigation-buttons d-flex justify-content-between">
+                <button class="btn btn-secondary" id="prevQuestion" disabled>Previous</button>
+                <button class="btn btn-primary" id="nextQuestion">Next</button>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Question Navigator</h5>
+                    <div class="question-grid mt-3">
+                        {% for i in range(1, questions|length + 1) %}
+                        <button class="btn btn-outline-primary question-number" data-index="{{ loop.index0 }}">
+                            {{ i }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.question-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.question-number {
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+.question-number.answered {
+    background-color: #0d6efd;
+    color: white;
+}
+
+.question-number.current {
+    border-width: 2px;
+    font-weight: bold;
+}
+
+#timer {
+    color: #0d6efd;
+}
+
+.badge {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentQuestion = 0;
+    const totalQuestions = {{ questions|length }};
+    const answers = {};
+    let timerInterval;
+    const endTime = Date.now() + ({{ timer }} * 1000);
+
+    function updateTimer() {
+        const now = Date.now();
+        const timeLeft = Math.max(0, endTime - now);
+        
+        if (timeLeft === 0) {
+            clearInterval(timerInterval);
+            submitPractice();
+            return;
+        }
+
+        const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+        document.querySelector('#timer span').textContent = 
+            `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function showQuestion(index) {
+        document.querySelectorAll('.question-card').forEach(card => card.classList.add('d-none'));
+        document.querySelectorAll('.question-card')[index].classList.remove('d-none');
+        
+        document.querySelectorAll('.question-number').forEach(btn => btn.classList.remove('current'));
+        document.querySelectorAll('.question-number')[index].classList.add('current');
+        
+        document.getElementById('prevQuestion').disabled = index === 0;
+        document.getElementById('nextQuestion').textContent = index === totalQuestions - 1 ? 'Submit' : 'Next';
+        
+        currentQuestion = index;
+    }
+
+    function updateNavigator() {
+        document.querySelectorAll('.question-card').forEach((card, index) => {
+            const questionId = card.dataset.questionId;
+            const answered = questionId in answers;
+            document.querySelectorAll('.question-number')[index].classList.toggle('answered', answered);
+        });
+    }
+
+    function submitPractice() {
+        fetch('/practice/set/submit', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ answers: answers })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = `/practice/set/${{{ set_number }}}/results?score=${data.score}&total=${data.total}`;
+            }
+        });
+    }
+
+    // Event Listeners
+    document.getElementById('prevQuestion').addEventListener('click', () => {
+        showQuestion(currentQuestion - 1);
+    });
+
+    document.getElementById('nextQuestion').addEventListener('click', () => {
+        if (currentQuestion === totalQuestions - 1) {
+            submitPractice();
+        } else {
+            showQuestion(currentQuestion + 1);
+        }
+    });
+
+    document.querySelectorAll('.question-number').forEach(btn => {
+        btn.addEventListener('click', () => {
+            showQuestion(parseInt(btn.dataset.index));
+        });
+    });
+
+    document.querySelectorAll('.form-check-input').forEach(input => {
+        input.addEventListener('change', function() {
+            const questionId = this.name.replace('question_', '');
+            answers[questionId] = parseInt(this.value);
+            updateNavigator();
+        });
+    });
+
+    // Initialize
+    showQuestion(0);
+    timerInterval = setInterval(updateTimer, 1000);
+    updateTimer();
+});
+</script>
+{% endblock %} 

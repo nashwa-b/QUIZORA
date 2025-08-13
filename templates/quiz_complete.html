@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Complete{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <!-- Results Card -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h2 class="card-title mb-4">Quiz Complete!</h2>
+                    <h4 class="mb-4">{{ subject.name }} - Level {{ level }}</h4>
+                    
+                    <!-- Score Section -->
+                    <div class="score-section mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="score-box p-3 border rounded">
+                                    <h3>Final Score</h3>
+                                    <h1 class="display-4 text-primary">{{ score }}/{{ total_possible }}</h1>
+                                    <p class="lead">{{ percentage|round|int }}%</p>
+                                    <span class="badge bg-{{ 'success' if percentage >= 75 else 'warning' if percentage >= 60 else 'danger' }}">
+                                        {{ performance }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="stats-box p-3 border rounded">
+                                    <h3>Statistics</h3>
+                                    <p class="mb-2">Correct Answers: <strong>{{ correct_count }}/{{ total_questions }}</strong></p>
+                                    <p class="mb-2">Points per Question: <strong>2</strong></p>
+                                    <p class="mb-0">Best Streak: <strong>{{ max_streak }}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Summary -->
+                    <div class="performance-summary mb-4">
+                        <h4>Performance Summary</h4>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar {{ 'bg-success' if percentage >= 75 else 'bg-warning' if percentage >= 60 else 'bg-danger' }}"
+                                 role="progressbar" 
+                                 style="width: {{ percentage }}%">
+                                {{ percentage|round|int }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Card -->
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Your Feedback</h4>
+                    <form action="{{ url_for('submit_quiz_feedback') }}" method="POST">
+                        <input type="hidden" name="subject_id" value="{{ subject._id }}">
+                        <input type="hidden" name="level" value="{{ level }}">
+                        
+                        <!-- Rating -->
+                        <div class="mb-3">
+                            <label class="form-label">How would you rate this quiz?</label>
+                            <div class="rating">
+                                {% for i in range(1, 6) %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" 
+                                           id="rating{{ i }}" value="{{ i }}" required>
+                                    <label class="form-check-label" for="rating{{ i }}">{{ i }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Difficulty -->
+                        <div class="mb-3">
+                            <label class="form-label">How difficult was this level?</label>
+                            <select class="form-select" name="difficulty" required>
+                                <option value="">Select difficulty...</option>
+                                <option value="Too Easy">Too Easy</option>
+                                <option value="Just Right">Just Right</option>
+                                <option value="Too Difficult">Too Difficult</option>
+                            </select>
+                        </div>
+
+                        <!-- Comments -->
+                        <div class="mb-3">
+                            <label class="form-label">Additional Comments</label>
+                            <textarea class="form-control" name="comments" rows="3" 
+                                      placeholder="Share your thoughts about this quiz..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                            <div>
+                                <a href="{{ url_for('subject_levels', subject_id=subject._id) }}" 
+                                   class="btn btn-outline-secondary me-2">Back to Levels</a>
+                                <a href="{{ url_for('practice', subject_id=subject._id, level=level) }}" 
+                                   class="btn btn-success">Try Again</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.score-box, .stats-box {
+    background-color: #f8f9fa;
+    transition: transform 0.2s;
+}
+
+.score-box:hover, .stats-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.rating {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.rating .form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.performance-summary {
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.badge {
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+}
+</style>
+{% endblock %} 

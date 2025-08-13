@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Quiz - Quizora{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>Practice Quiz</h2>
+                <div class="text-end">
+                    <span class="badge bg-primary">Question {{ current_question }}/50</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">Question {{ current_question }}</h3>
+                    <p class="card-text">{{ question.text }}</p>
+                    
+                    <div class="options" data-question-id="{{ question.id }}">
+                        {% for option in question.options %}
+                        <div class="option" data-option="{{ loop.index }}">
+                            <input type="radio" name="answer" id="option{{ loop.index }}" 
+                                   class="btn-check" value="{{ loop.index }}">
+                            <label class="btn btn-outline-primary w-100 mb-2" for="option{{ loop.index }}">
+                                {{ option }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const options = document.querySelectorAll('.option');
+    const optionsContainer = document.querySelector('.options');
+    const questionId = optionsContainer.getAttribute('data-question-id');
+    
+    options.forEach(option => {
+        option.addEventListener('click', function() {
+            const selectedOption = this.querySelector('input').value;
+            
+            // Send answer to server
+            fetch('/practice/check_answer', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    question_id: questionId,
+                    answer: selectedOption
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Disable options after selection
+                options.forEach(opt => opt.style.pointerEvents = 'none');
+                
+                // Show correct/incorrect feedback
+                options.forEach(opt => {
+                    const input = opt.querySelector('input');
+                    const label = opt.querySelector('label');
+                    if (input.value === data.correct_answer) {
+                        label.classList.remove('btn-outline-primary');
+                        label.classList.add('btn-success');
+                    } else if (input.value === selectedOption && !data.correct) {
+                        label.classList.remove('btn-outline-primary');
+                        label.classList.add('btn-danger');
+                    }
+                });
+                
+                // Wait a moment before moving to the next question
+                setTimeout(function() {
+                    // Move to next question
+                    window.location.reload();
+                }, 1500);
+            });
+        });
+    });
+});
+</script>
+{% endblock %} 
